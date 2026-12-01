@@ -148,6 +148,19 @@ static double noisy_test_outcome(int state, const uint8_t *test_vec)
 	return probability;
 }
 
+static int max_column_weight()
+{
+    int m_rows = N - K;
+    int max_dv = 0;
+    for (int j = 0; j < N; j++) {
+        int w = 0;
+        for (int i = 0; i < m_rows; i++)
+            w += (Hmat[i][j] != 0);
+        if (w > max_dv) max_dv = w;
+    }
+    return max_dv;
+}
+
 /* Build Trellis*/
 static void build_trellis()
 {
@@ -156,7 +169,7 @@ static void build_trellis()
 	int total_edges, *num_edges;
 
 	maxstates = 1 << (N - K);
-	num_of_from_states = maxstates + 1;
+	num_of_from_states = (1<<max_column_weight()) + 1;
 	numstates = malloc((N + 1) * sizeof(int));
 	tostate = malloc3d_i(N + 1, maxstates, 2);
 	fromstate = malloc3d_i(N + 1, maxstates, num_of_from_states);
